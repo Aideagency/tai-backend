@@ -20,6 +20,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { GetEventsFilterDto } from 'src/event/dtos/get-events-query.dto';
 import { Helper } from 'src/utils/helper';
 import { GetChallengesQueryDto } from 'src/challenges/dtos/get-challenges-query.dto';
+import { COMMUNITY_LABELS } from 'src/challenges/community-labels';
 import { GetCounsellingsFilterDto } from 'src/counselling/dtos/get-counselling-filter.dto';
 import { GetCounsellingBookingsFilterDto } from 'src/counselling/dtos/get-counselling-booking-filter.dto';
 import { AdminBooksQueryDto } from 'src/books/dtos/admin-books-query.dto';
@@ -134,6 +135,7 @@ export class AdminViewsController {
       items: response.items,
       meta: response.meta,
       filters: query,
+      communityLabels: COMMUNITY_LABELS,
       currentPath: req.originalUrl,
     };
   }
@@ -151,6 +153,7 @@ export class AdminViewsController {
       admin: req.user,
       challenge: response,
       tasks: response.tasks,
+      communityLabels: COMMUNITY_LABELS,
       // challenge: response.challenge,
 
       // // optional, depending on what you return
