@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  ForbiddenException,
 } from '@nestjs/common';
 import {
   PartnerKind,
@@ -77,10 +78,9 @@ export class PartnersService {
     const link =
       (await this.linkRepo.findAcceptedFor(caller.id)) ??
       (await this.linkRepo.findPendingOutgoing(caller.id));
-    const incoming = await this.linkRepo.findPendingIncoming(
-      caller.email_address,
-      caller.id,
-    );
+    const incoming = (await this.hasVerifiedEmail(caller))
+      ? await this.linkRepo.findPendingIncoming(caller.email_address, caller.id)
+      : [];
 
     return {
       link: link ? this.toLinkView(link, caller.id) : null,
@@ -237,10 +237,21 @@ export class PartnersService {
     return { shared: true, onboarding: toOnboardingView(onboarding) };
   }
 
+  // Invites are addressed to an email, so only a proven owner of that email may see or answer them.
+  private async hasVerifiedEmail(caller: Caller): Promise<boolean> {
+    const user = await this.userRepo.findOne({ id: caller.id });
+    return user?.is_email_verified === true;
+  }
+
   private async findInviteForCaller(
     caller: Caller,
     inviteId: number,
   ): Promise<PartnerLinkEntity> {
+    if (!(await this.hasVerifiedEmail(caller))) {
+      throw new ForbiddenException(
+        'Verify your email address to answer partner invites',
+      );
+    }
     const invite = await this.linkRepo.findWithPeople(inviteId);
     if (
       !invite ||
