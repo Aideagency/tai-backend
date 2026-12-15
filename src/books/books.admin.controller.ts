@@ -11,7 +11,9 @@ import {
   UploadedFiles,
   ParseIntPipe,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
+import { AdminJwtGuard } from 'src/admin/auth/admin-jwt.guard';
 import {
   ApiConsumes,
   ApiExcludeController,
@@ -33,6 +35,7 @@ type ApiOk<T> = {
 };
 
 @ApiTags('Admin Books')
+@UseGuards(AdminJwtGuard)
 @Controller('admin/books')
 @ApiExcludeController()
 export class AdminBooksController {

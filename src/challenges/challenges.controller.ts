@@ -25,6 +25,7 @@ import {
   CombinedChallengesQueryDto,
 } from './dtos/user-challenges.dtos';
 import { JwtGuards } from 'src/auth/jwt.guards';
+import { AdminJwtGuard } from 'src/admin/auth/admin-jwt.guard';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dtos/create-challenge.dto';
 import { EnrollmentSearchParams } from 'src/repository/challenge/user-challenge.repository';
@@ -58,6 +59,7 @@ export class ChallengesController {
   ) {} // private readonly badgesService: BadgesService, // private readonly reflectionsService: ReflectionsService, // private readonly userChallengesService: UserChallengesService, // private readonly challengesService: ChallengesService,
   @ApiExcludeEndpoint()
   @Post('create-challenge')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('coverUrl'))
@@ -76,6 +78,7 @@ export class ChallengesController {
 
   @ApiExcludeEndpoint()
   @Put('update-challenge/:id')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('coverUrl'))
@@ -107,6 +110,7 @@ export class ChallengesController {
   }
 
   @Delete(':id')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiExcludeEndpoint()
   async deleteChallenge(@Param('id', ParseIntPipe) id: string) {
@@ -118,6 +122,7 @@ export class ChallengesController {
   }
 
   @Post('/:challengeId/tasks')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiExcludeEndpoint()
   async addTasksToChallenge(
@@ -139,6 +144,7 @@ export class ChallengesController {
 
   // Remove a single task from challenge (admin)
   @Delete(':challengeId/tasks/:taskId')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.OK)
   @ApiExcludeEndpoint()
   async removeTaskFromChallenge(
@@ -159,6 +165,7 @@ export class ChallengesController {
 
   // Remove multiple tasks from challenge (admin)
   @Delete('/:challengeId/tasks')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.OK)
   @ApiExcludeEndpoint()
   async removeTasksFromChallenge(
@@ -179,6 +186,7 @@ export class ChallengesController {
   }
 
   @Patch('/:challengeId/tasks/:taskId')
+  @UseGuards(AdminJwtGuard)
   @HttpCode(HttpStatus.OK)
   @ApiExcludeEndpoint()
   async editTaskForChallenge(
