@@ -10,6 +10,7 @@ import {
   Query,
   Param,
   ParseIntPipe,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { AdminAuthService } from 'src/admin/auth/admin-auth.service';
@@ -19,11 +20,20 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { GetEventsFilterDto } from 'src/event/dtos/get-events-query.dto';
 import { Helper } from 'src/utils/helper';
 import { GetChallengesQueryDto } from 'src/challenges/dtos/get-challenges-query.dto';
+import { COMMUNITY_LABELS } from 'src/challenges/community-labels';
 import { GetCounsellingsFilterDto } from 'src/counselling/dtos/get-counselling-filter.dto';
 import { GetCounsellingBookingsFilterDto } from 'src/counselling/dtos/get-counselling-booking-filter.dto';
 import { AdminBooksQueryDto } from 'src/books/dtos/admin-books-query.dto';
 import { AdminListCoursesQueryDto } from 'src/courses/dtos/admin-list-courses.query.dto';
 import { NuggetSearchQueryDto } from 'src/nuggets/dtos/nugget-search-query.dto';
+import { LearningPathAdminService } from 'src/learning-path/learning-path-admin.service';
+import { PreferencesService } from 'src/preferences/preferences.service';
+import { AdminCoursesService } from 'src/courses/admin-courses.service';
+import {
+  AppContentService,
+  CATEGORY_KEYS,
+  CATEGORY_LABELS,
+} from 'src/app-content/app-content.service';
 
 @Controller('admin-views')
 @ApiExcludeController()
@@ -31,7 +41,41 @@ export class AdminViewsController {
   constructor(
     private readonly adminAuthService: AdminAuthService,
     private readonly viewsService: AdminViewsService,
+    private readonly learningPathAdminService: LearningPathAdminService,
+    private readonly preferencesService: PreferencesService,
+    private readonly appContentService: AppContentService,
+    private readonly adminCoursesService: AdminCoursesService,
   ) {}
+
+  @Get('learning-paths')
+  @UseGuards(AdminJwtGuard)
+  @Render('learning-paths')
+  async getLearningPaths(@Req() req: { user: unknown; originalUrl: string }) {
+    return {
+      admin: req.user,
+      ...(await this.learningPathAdminService.overview()),
+      currentPath: req.originalUrl,
+    };
+  }
+
+  @Get('category-descriptions')
+  @UseGuards(AdminJwtGuard)
+  @Render('category-descriptions')
+  async getCategoryDescriptions(
+    @Req() req: { user: unknown; originalUrl: string },
+  ) {
+    const { descriptions } =
+      await this.appContentService.getCategoryDescriptions();
+    return {
+      admin: req.user,
+      categories: CATEGORY_KEYS.map((key) => ({
+        key,
+        label: CATEGORY_LABELS[key],
+        value: descriptions[key],
+      })),
+      currentPath: req.originalUrl,
+    };
+  }
 
   @Get('login')
   @Render('login')
@@ -59,6 +103,7 @@ export class AdminViewsController {
 
       return res.redirect('/admin-views/dashboard');
     } catch (err) {
+      if (!(err instanceof UnauthorizedException)) throw err;
       return res.status(401).render('login', {
         error: 'Invalid email or password',
         email,
@@ -91,10 +136,16 @@ export class AdminViewsController {
       q: q || '',
       pageSize: 20,
     });
+    const referralAnswers = await this.preferencesService.referralAnswersFor(
+      response.items.map((user) => user.id),
+    );
 
     return {
       admin: req.user,
-      items: response.items,
+      items: response.items.map((user) => ({
+        ...user,
+        heardAboutUs: referralAnswers.get(user.id) ?? null,
+      })),
       meta: response.meta,
       q: q || '',
       currentPath: req.originalUrl,
@@ -132,6 +183,7 @@ export class AdminViewsController {
       items: response.items,
       meta: response.meta,
       filters: query,
+      communityLabels: COMMUNITY_LABELS,
       currentPath: req.originalUrl,
     };
   }
@@ -149,6 +201,7 @@ export class AdminViewsController {
       admin: req.user,
       challenge: response,
       tasks: response.tasks,
+      communityLabels: COMMUNITY_LABELS,
       // challenge: response.challenge,
 
       // // optional, depending on what you return
@@ -281,6 +334,7 @@ export class AdminViewsController {
     return {
       admin: req.user,
       items,
+      courseOptions: await this.adminCoursesService.courseOptions(),
 
       // match your EJS pagination structure
       meta: {

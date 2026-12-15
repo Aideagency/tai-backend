@@ -13,7 +13,7 @@ export class AdminJwtGuard extends AuthGuard('admin-jwt') {
     try {
       const canActivate = (await super.canActivate(context)) as boolean;
       return canActivate;
-    } catch (err) {
+    } catch {
       res.clearCookie('admin_token');
       res.redirect('/admin-views/login');
       return false;

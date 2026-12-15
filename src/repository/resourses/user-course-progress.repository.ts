@@ -11,6 +11,10 @@ import {
   CourseEntity,
   PublishStatus,
 } from 'src/database/entities/course.entity';
+import {
+  LessonProgressStatus,
+  UserLessonProgressEntity,
+} from 'src/database/entities/user-lesson-progress.entity';
 
 @Injectable()
 export class UserCourseProgressRepository extends BaseRepository<
@@ -27,13 +31,6 @@ export class UserCourseProgressRepository extends BaseRepository<
     private readonly dataSource: DataSource,
   ) {
     super(repo);
-  }
-
-  async getForUserCourse(userId: number, courseId: number) {
-    return this.repository.findOne({
-      where: { userId, courseId },
-      relations: ['course'], // no more lessonProgress relation
-    });
   }
 
   async enrollIfNotExists(userId: number, courseId: number) {
@@ -73,5 +70,106 @@ export class UserCourseProgressRepository extends BaseRepository<
       { userId, courseId },
       { lastAccessedAt: new Date() },
     );
+  }
+
+  async findRow(
+    userId: number,
+    courseId: number,
+  ): Promise<UserCourseProgressEntity | null> {
+    return this.repository.findOne({ where: { userId, courseId } });
+  }
+
+  async completedLessonIds(courseProgressId: number): Promise<number[]> {
+    const rows = await this.dataSource
+      .getRepository(UserLessonProgressEntity)
+      .createQueryBuilder('lp')
+      .select('lp.lesson_id', 'lessonId')
+      .where('lp.course_progress_id = :courseProgressId', { courseProgressId })
+      .andWhere('lp.status = :status', {
+        status: LessonProgressStatus.COMPLETED,
+      })
+      .getRawMany<{ lessonId: number }>();
+
+    return rows.map((row) => Number(row.lessonId));
+  }
+
+  async recordLesson(
+    userId: number,
+    courseId: number,
+    lessonId: number,
+    completed: boolean,
+  ): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const now = new Date();
+
+      const row =
+        (await manager.findOne(UserCourseProgressEntity, {
+          where: { userId, courseId },
+        })) ??
+        manager.create(UserCourseProgressEntity, {
+          user: { id: userId },
+          userId,
+          courseId,
+          status: CourseStatus.IN_PROGRESS,
+          progressPercent: 0,
+          startedAt: now,
+        });
+
+      if (row.status === CourseStatus.NOT_STARTED) {
+        row.status = CourseStatus.IN_PROGRESS;
+        row.startedAt = row.startedAt ?? now;
+      }
+      row.lastLessonId = lessonId;
+      row.lastAccessedAt = now;
+      const saved = await manager.save(UserCourseProgressEntity, row);
+
+      if (!completed) return;
+
+      const where = {
+        courseProgressId: String(saved.id),
+        lessonId: String(lessonId),
+      };
+      const existing = await manager.findOne(UserLessonProgressEntity, {
+        where,
+      });
+
+      await manager.save(
+        UserLessonProgressEntity,
+        existing
+          ? manager.merge(UserLessonProgressEntity, existing, {
+              status: LessonProgressStatus.COMPLETED,
+              progressPercent: 100,
+              lastAccessedAt: now,
+              completedAt: existing.completedAt ?? now,
+            })
+          : manager.create(UserLessonProgressEntity, {
+              ...where,
+              userId: String(userId),
+              user: { id: userId },
+              userCourseProgress: { id: saved.id },
+              lesson: { id: lessonId },
+              status: LessonProgressStatus.COMPLETED,
+              progressPercent: 100,
+              startedAt: now,
+              lastAccessedAt: now,
+              completedAt: now,
+            }),
+      );
+    });
+  }
+
+  async updateSummary(
+    userId: number,
+    courseId: number,
+    progressPercent: number,
+    isComplete: boolean,
+  ): Promise<void> {
+    const row = await this.findRow(userId, courseId);
+    if (!row) throw new NotFoundException('Course progress not found');
+
+    row.progressPercent = progressPercent;
+    row.status = isComplete ? CourseStatus.COMPLETED : CourseStatus.IN_PROGRESS;
+    row.completedAt = isComplete ? (row.completedAt ?? new Date()) : null;
+    await this.repository.save(row);
   }
 }

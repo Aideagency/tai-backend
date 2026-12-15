@@ -37,19 +37,17 @@ export class EmailService {
   };
   private templateCache: Map<string, string> = new Map();
 
-  constructor(
-    private readonly logger: TracerLogger,
-  ) {}
+  constructor(private readonly logger: TracerLogger) {}
 
   async sendMail(mailOptions: MailOptions): Promise<void> {
-    const { to, subject, template, data, attachments, cc, bcc } = mailOptions;
+    const { to, subject, template, data, attachments } = mailOptions;
     try {
       const appendTring = process.env.NODE_ENV !== 'development' ? '' : 'DEV: ';
 
       const html = await this.renderTemplate(template, data);
 
       // Build BCC list based on environment
-      let emailbcc = [];
+      const emailbcc = [];
 
       // if (process.env.NODE_ENV === 'production') {
       //   emailbcc = ['it_notifications@cardinalstone.com'];
@@ -135,13 +133,16 @@ export class EmailService {
       const html = await this.renderTemplate(template, data);
       this.logger.info(to);
 
-      const response = await this.resend.emails.send({
+      const { data: sent, error } = await this.resend.emails.send({
         from: 'noreply@myferry.space',
         to: [to],
         subject,
         html,
       });
-      return response;
+      if (error) {
+        throw new Error(`Resend rejected the email: ${error.message}`);
+      }
+      return sent;
     } catch (error) {
       throw error;
     }

@@ -148,6 +148,34 @@
             <option value="ARCHIVED">ARCHIVED</option>
           </select>
         </div>
+
+        <div class="md:col-span-2">
+          <label for="updateCoursePrerequisite" class="block font-medium text-gray-700 mb-1">Unlocks after</label>
+          <select
+            id="updateCoursePrerequisite"
+            name="prerequisiteCourseId"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2"
+          >
+            <option value="">Always unlocked</option>
+            <% (courseOptions || []).forEach(function (option) { %>
+              <option value="<%= option.id %>"><%= option.title %></option>
+            <% }) %>
+          </select>
+          <p class="mt-1 text-[11px] text-gray-500">Learners must finish this course before they can enrol. Anyone already enrolled keeps access.</p>
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="updateCourseIssuesCertificate" class="block font-medium text-gray-700 mb-1">Certificate</label>
+          <select
+            id="updateCourseIssuesCertificate"
+            name="issuesCertificate"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2"
+          >
+            <option value="false">No certificate</option>
+            <option value="true">Issue a certificate when finished</option>
+          </select>
+          <p class="mt-1 text-[11px] text-gray-500">Learners who finish every lesson can view and download a certificate.</p>
+        </div>
       </div>
 
       <!-- Actions -->
@@ -241,6 +269,12 @@
 
       // Fill fields from API (you provided sample response)
       document.getElementById('updateCourseTitle').value = course?.title || '';
+      const prerequisiteEl = document.getElementById('updateCoursePrerequisite');
+      [...prerequisiteEl.options].forEach((option) => {
+        option.disabled = option.value === String(course?.id);
+      });
+      prerequisiteEl.value = course?.prerequisiteCourseId ? String(course.prerequisiteCourseId) : '';
+      document.getElementById('updateCourseIssuesCertificate').value = String(course?.issuesCertificate === true);
       document.getElementById('updateCourseCurrency').value =
         course?.currency || '';
 

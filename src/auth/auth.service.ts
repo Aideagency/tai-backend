@@ -575,8 +575,9 @@ export class AuthService {
         user.last_name = last_name;
       }
 
-      if (email_address) {
+      if (email_address && email_address !== user.email_address) {
         user.email_address = email_address;
+        user.is_email_verified = false;
       }
 
       // Gender

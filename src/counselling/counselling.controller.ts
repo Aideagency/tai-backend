@@ -47,6 +47,7 @@ export class CounsellingController {
   /** ───── Counselling CRUD ───── */
 
   @Post('create')
+  @UseGuards(AdminJwtGuard)
   @UseInterceptors(FileInterceptor('coverUrl'))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -67,6 +68,7 @@ export class CounsellingController {
   }
 
   @Put('update/:id')
+  @UseGuards(AdminJwtGuard)
   @UseInterceptors(FileInterceptor('coverUrl'))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -84,6 +86,7 @@ export class CounsellingController {
   }
 
   @Delete('delete/:id')
+  @UseGuards(AdminJwtGuard)
   @ApiExcludeEndpoint()
   async deleteCounselling(@Param('id') id: number) {
     return this.counsellingService.deleteCounselling(id);

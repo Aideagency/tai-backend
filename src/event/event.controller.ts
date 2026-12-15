@@ -39,6 +39,7 @@ export class EventController {
   constructor(private readonly eventService: EventService) {}
 
   @Post('create')
+  @UseGuards(AdminJwtGuard)
   @UseInterceptors(FileInterceptor('coverImageUrl')) // Handle file upload
   @ApiConsumes('multipart/form-data') // Swagger knows we are consuming FormData
   @ApiBody({
@@ -61,6 +62,7 @@ export class EventController {
   }
 
   @Put('update/:id')
+  @UseGuards(AdminJwtGuard)
   @UseInterceptors(FileInterceptor('coverImageUrl')) // Handle file upload
   @ApiConsumes('multipart/form-data') // Swagger knows we are consuming FormData
   @ApiBody({
@@ -82,6 +84,7 @@ export class EventController {
   }
 
   @Delete('delete/:id')
+  @UseGuards(AdminJwtGuard)
   @ApiExcludeEndpoint()
   async deleteEvent(@Param('id') id: number) {
     return await this.eventService.deleteEvent(id);
@@ -129,7 +132,10 @@ export class EventController {
   @ApiOkResponse({
     description: 'Event application history fetched successfully.',
   })
-  async getMyEventHistory(@Req() req: any, @Query() query: EventHistoryQueryDto) {
+  async getMyEventHistory(
+    @Req() req: any,
+    @Query() query: EventHistoryQueryDto,
+  ) {
     return this.eventService.getUserEventHistory(req.user.id, query);
   }
 

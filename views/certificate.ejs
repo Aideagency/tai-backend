@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Certificate · <%= courseTitle %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" />
+  <style>
+    :root {
+      --ink: #112a15;
+      --text: #475367;
+      --muted: #667185;
+      --rule: #d0d5dd;
+      --accent: #398d45;
+      --screen: #f2f4f7;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      background: var(--screen);
+      font-family: 'Figtree', sans-serif;
+      color: var(--text);
+      padding: 24px 16px 40px;
+    }
+    .sheet {
+      container-type: inline-size;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 297 / 210;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--rule);
+      padding: 2.5cqw;
+    }
+    .frame {
+      height: 100%;
+      border: 1px solid var(--accent);
+      padding: 6cqw 7cqw 5cqw;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo { height: 7cqw; width: auto; align-self: flex-start; }
+    .kind {
+      margin-top: 6cqw;
+      font-size: 1.9cqw;
+      color: var(--muted);
+    }
+    .name {
+      margin-top: 1.2cqw;
+      font-family: 'Gambarino', serif;
+      font-weight: 400;
+      font-size: 6.4cqw;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .course {
+      margin-top: 2.4cqw;
+      font-size: 2.4cqw;
+      line-height: 1.5;
+      max-width: 60cqw;
+    }
+    .course strong { color: var(--ink); font-weight: 600; }
+    .footer {
+      margin-top: auto;
+      padding-top: 2cqw;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      gap: 3cqw;
+      font-size: 1.5cqw;
+      color: var(--muted);
+    }
+    .footer dt { color: var(--muted); }
+    .footer dd { color: var(--ink); font-weight: 600; margin-top: 0.4cqw; }
+    .actions { max-width: 960px; margin: 20px auto 0; display: flex; justify-content: flex-end; }
+    button {
+      font: 600 15px/1 'Figtree', sans-serif;
+      color: #fff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 24px;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+    button:hover { background: #2b6a34; }
+    button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    @page { size: A4 landscape; margin: 0; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { width: 297mm; max-width: none; height: 210mm; border: 0; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="frame">
+      <img class="logo" src="/images/logo.png" alt="The Agudah Institute" />
+      <p class="kind">Certificate of completion</p>
+      <h1 class="name"><%= learnerName %></h1>
+      <p class="course">has completed every lesson of <strong><%= courseTitle %></strong> with The Agudah Institute.</p>
+      <dl class="footer">
+        <div><dt>Issued</dt><dd><%= issuedOn %></dd></div>
+        <div><dt>Certificate number</dt><dd><%= code %></dd></div>
+      </dl>
+    </div>
+  </main>
+  <div class="actions">
+    <button type="button" onclick="window.print()">Print or save as PDF</button>
+  </div>
+</body>
+</html>

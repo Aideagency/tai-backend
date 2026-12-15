@@ -61,18 +61,9 @@
                        focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]
                        focus:border-[var(--color-primary)]">
                 <option value="">All communities</option>
-                <option value="FAMILY" <%= (filters && filters.community === 'FAMILY') ? 'selected' : '' %>>
-                  Family
-                </option>
-                <option value="YOUTH" <%= (filters && filters.community === 'YOUTH') ? 'selected' : '' %>>
-                  Youth
-                </option>
-                <option value="MEN" <%= (filters && filters.community === 'MEN') ? 'selected' : '' %>>
-                  Men
-                </option>
-                <option value="WOMEN" <%= (filters && filters.community === 'WOMEN') ? 'selected' : '' %>>
-                  Women
-                </option>
+                <% Object.entries(communityLabels).forEach(([value, label]) => { %>
+                  <option value="<%= value %>" <%= (filters && filters.community || []).includes(value) ? 'selected' : '' %>><%= label %></option>
+                <% }) %>
               </select>
 
               <!-- Status filter -->
@@ -179,7 +170,7 @@
                   <td class="px-3 py-2 text-gray-700">
                     <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium
                       bg-[var(--color-secondary-light)] text-[var(--color-secondary-dark)]">
-                      <%= challenge.community || '-' %>
+                      <%= communityLabels[challenge.community] || '-' %>
                     </span>
                   </td>
 

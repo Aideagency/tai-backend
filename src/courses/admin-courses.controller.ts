@@ -4,8 +4,6 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
   ParseIntPipe,
   Post,
@@ -16,7 +14,9 @@ import {
   UsePipes,
   ValidationPipe,
   BadRequestException,
+  UseGuards,
 } from '@nestjs/common';
+import { AdminJwtGuard } from 'src/admin/auth/admin-jwt.guard';
 import {
   ApiBody,
   ApiConsumes,
@@ -79,6 +79,7 @@ class RemoveLessonAttachmentResponse extends ApiMessageResponse {}
 
 @ApiExcludeController()
 @ApiTags('Admin Courses')
+@UseGuards(AdminJwtGuard)
 @Controller('admin/courses')
 export class AdminCoursesController {
   constructor(private readonly coursesService: AdminCoursesService) {}

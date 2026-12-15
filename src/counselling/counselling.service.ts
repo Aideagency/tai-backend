@@ -22,7 +22,6 @@ import { TracerLogger } from 'src/logger/logger.service';
 import { CounsellingBookingRepository } from 'src/repository/counselling/counselling-booking.repostiory';
 import { CounsellingRepository } from 'src/repository/counselling/counselling.repostiory';
 import { GetCounsellingBookingsFilterDto } from './dtos/get-counselling-booking-filter.dto';
-import { RefundRequestService } from 'src/refund-request/refund-request.service';
 import {
   RefundRequestEntity,
   RefundType,
@@ -248,19 +247,21 @@ export class CounsellingService {
         clientNotes: body.clientNotes ?? null,
       });
 
-      await this.emailService.sendMail({
-        to: userEmail,
-        subject: 'Counselling Booking Confirmed',
-        template: 'counselling-booking', // create this template
-        data: {
-          username: userFirstName,
-          counselling_title: counselling.title,
-          counselling_mode: counselling.mode,
-          starts_at: startsAt,
-          ends_at: endsAt,
-          price: price,
-        },
-      });
+      this.emailService
+        .sendMail({
+          to: userEmail,
+          subject: 'Counselling Booking Confirmed',
+          template: 'counselling-booking', // create this template
+          data: {
+            username: userFirstName,
+            counselling_title: counselling.title,
+            counselling_mode: counselling.mode,
+            starts_at: startsAt,
+            ends_at: endsAt,
+            price: price,
+          },
+        })
+        .catch((err) => this.logger.error(err));
 
       return {
         message: 'Booking successful',

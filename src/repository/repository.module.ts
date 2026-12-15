@@ -45,25 +45,36 @@ import { RefundRequestRepository } from './refund/refund-request.repository';
 import { RefundRequestEntity } from 'src/database/entities/refund-request.entity';
 import { CourseEntity } from 'src/database/entities/course.entity';
 import { UserLessonProgressEntity } from 'src/database/entities/user-lesson-progress.entity';
-// import { UserCourseProgressEntity } from 'src/database/entities/user-course-progress.entity';
+import { UserCourseProgressEntity } from 'src/database/entities/user-course-progress.entity';
 import { LessonEntity } from 'src/database/entities/lesson.entity';
 import { CourseRepository } from './resourses/course.repository';
 import { UserCourseProgressRepository } from './resourses/user-course-progress.repository';
-import { UserLessonProgressRepository } from './resourses/user-lesson-progress.repository';
 import { LessonRepository } from './resourses/lesson.repository';
 import { BookRepository } from './book/book.repository';
 import { BookEntity } from 'src/database/entities/book.entity';
 import { UserBookDownloadEntity } from 'src/database/entities/user-book-download.entity';
 // import { UserSectionProgressRepository } from './resourses/user-section-progress.repository';
-import { UserSectionProgressEntity } from 'src/database/entities/user-section-progress.entity';
 import { CourseAccessRepository } from './resourses/course-access.repository';
 import { CourseAccessEntity } from 'src/database/entities/course-access.entity';
-import { LessonSectionRepository } from './resourses/lesson-section.repository';
-import { SectionAttachmentRepository } from './resourses/section-attachment.repository';
-import { SectionAttachmentEntity } from 'src/database/entities/section-attachment.entity';
 import { LessonAttachmentEntity } from 'src/database/entities/lesson-attachment.entity';
 import { DailyNuggetEntity } from 'src/database/entities/daily-nugget.entity';
 import { NuggetRotationStateEntity } from 'src/database/entities/nugget-rotation-state.entity';
+import { UserOnboardingEntity } from 'src/database/entities/user-onboarding.entity';
+import { PartnerLinkEntity } from 'src/database/entities/partner-link.entity';
+import { LearningPathCourseEntity } from 'src/database/entities/learning-path-course.entity';
+import { OnboardingRepository } from './onboarding/onboarding.repository';
+import { PartnerLinkRepository } from './onboarding/partner-link.repository';
+import { LearningPathRepository } from './resourses/learning-path.repository';
+import { UserPreferencesEntity } from 'src/database/entities/user-preferences.entity';
+import { AppContentEntity } from 'src/database/entities/app-content.entity';
+import { UserPreferencesRepository } from './preferences/user-preferences.repository';
+import { AssessmentEntity } from 'src/database/entities/assessment.entity';
+import { AssessmentResultEntity } from 'src/database/entities/assessment-result.entity';
+import { AssessmentRepository } from './assessments/assessment.repository';
+import { CourseCertificateEntity } from 'src/database/entities/course-certificate.entity';
+import { CourseCertificateRepository } from './resourses/course-certificate.repository';
+import { AssessmentResultRepository } from './assessments/assessment-result.repository';
+import { AppContentRepository } from './preferences/app-content.repository';
 
 @Module({
   imports: [
@@ -98,8 +109,16 @@ import { NuggetRotationStateEntity } from 'src/database/entities/nugget-rotation
       CourseEntity,
       DailyNuggetEntity,
       NuggetRotationStateEntity,
-      // UserLessonProgressEntity,
-      // UserCourseProgressEntity,
+      UserLessonProgressEntity,
+      UserCourseProgressEntity,
+      UserOnboardingEntity,
+      PartnerLinkEntity,
+      LearningPathCourseEntity,
+      UserPreferencesEntity,
+      AssessmentEntity,
+      AssessmentResultEntity,
+      CourseCertificateEntity,
+      AppContentEntity,
       LessonEntity,
       LessonAttachmentEntity,
       BookEntity,
@@ -130,8 +149,15 @@ import { NuggetRotationStateEntity } from 'src/database/entities/nugget-rotation
     LessonRepository,
     CourseRepository,
     BookRepository,
-    // UserCourseProgressRepository,
-    // UserLessonProgressRepository,
+    UserCourseProgressRepository,
+    OnboardingRepository,
+    PartnerLinkRepository,
+    LearningPathRepository,
+    UserPreferencesRepository,
+    AssessmentRepository,
+    AssessmentResultRepository,
+    CourseCertificateRepository,
+    AppContentRepository,
     // UserSectionProgressRepository,
     CourseAccessRepository,
     // LessonSectionRepository,
@@ -155,8 +181,15 @@ import { NuggetRotationStateEntity } from 'src/database/entities/nugget-rotation
     CounsellingBookingRepository,
     RefundRequestRepository,
     LessonRepository,
-    // UserLessonProgressRepository,
-    // UserCourseProgressRepository,
+    UserCourseProgressRepository,
+    OnboardingRepository,
+    PartnerLinkRepository,
+    LearningPathRepository,
+    UserPreferencesRepository,
+    AssessmentRepository,
+    AssessmentResultRepository,
+    CourseCertificateRepository,
+    AppContentRepository,
     CourseRepository,
     BookRepository,
     // UserSectionProgressRepository,

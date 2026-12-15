@@ -1,7 +1,7 @@
 // src/repository/resources/lesson.repository.ts
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { LessonEntity } from 'src/database/entities/lesson.entity';
 import { LessonAttachmentEntity } from 'src/database/entities/lesson-attachment.entity';
 
@@ -17,6 +17,21 @@ export class LessonRepository {
   ) {}
 
   // ---------- basics ----------
+  async orderedLessonIdsByCourse(
+    courseIds: number[],
+  ): Promise<Map<number, number[]>> {
+    const byCourse = new Map<number, number[]>(courseIds.map((id) => [id, []]));
+    if (courseIds.length === 0) return byCourse;
+
+    const lessons = await this.repo.find({
+      select: { id: true, courseId: true },
+      where: { courseId: In(courseIds) },
+      order: { sortOrder: 'ASC', id: 'ASC' },
+    });
+    for (const lesson of lessons) byCourse.get(lesson.courseId).push(lesson.id);
+    return byCourse;
+  }
+
   async getLessonById(id: number) {
     return this.repo.findOne({ where: { id } });
   }
@@ -92,7 +107,7 @@ export class LessonRepository {
         .createQueryBuilder()
         .update(LessonEntity)
         .set({ sortOrder: () => `"sortOrder" - 1` })
-        .where({ courseId }) 
+        .where({ courseId })
         .andWhere(`"sortOrder" > :fromOrder`, { fromOrder })
         .andWhere(`"sortOrder" <= :toOrder`, { toOrder })
         .execute();
@@ -102,7 +117,7 @@ export class LessonRepository {
         .createQueryBuilder()
         .update(LessonEntity)
         .set({ sortOrder: () => `"sortOrder" + 1` })
-        .where({ courseId }) 
+        .where({ courseId })
         .andWhere(`"sortOrder" >= :toOrder`, { toOrder })
         .andWhere(`"sortOrder" < :fromOrder`, { fromOrder })
         .execute();

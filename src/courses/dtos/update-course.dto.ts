@@ -3,10 +3,12 @@ import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { PublishStatus as CoursePublishStatus } from 'src/database/entities/course.entity';
 
@@ -66,6 +68,14 @@ export class UpdateCourseDto {
   isFree?: boolean;
 
   @ApiPropertyOptional({
+    description: 'Issue a certificate when a learner finishes the course',
+  })
+  @Transform(toBoolean)
+  @IsOptional()
+  @IsBoolean()
+  issuesCertificate?: boolean;
+
+  @ApiPropertyOptional({
     description: 'Required when isFree is false',
     example: 5000,
   })
@@ -89,4 +99,21 @@ export class UpdateCourseDto {
   @IsOptional()
   @IsEnum(CoursePublishStatus)
   status?: CoursePublishStatus;
+
+  @ApiPropertyOptional({
+    description:
+      'Course the learner must finish before this one unlocks. Send an empty value to remove it.',
+    example: 2,
+  })
+  @Transform(({ value }) =>
+    value === undefined
+      ? undefined
+      : value === '' || value === null
+        ? null
+        : Number(value),
+  )
+  @ValidateIf((_, value) => value !== undefined && value !== null)
+  @IsInt()
+  @Min(1)
+  prerequisiteCourseId?: number | null;
 }
