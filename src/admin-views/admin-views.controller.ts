@@ -10,6 +10,7 @@ import {
   Query,
   Param,
   ParseIntPipe,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { AdminAuthService } from 'src/admin/auth/admin-auth.service';
@@ -59,6 +60,7 @@ export class AdminViewsController {
 
       return res.redirect('/admin-views/dashboard');
     } catch (err) {
+      if (!(err instanceof UnauthorizedException)) throw err;
       return res.status(401).render('login', {
         error: 'Invalid email or password',
         email,

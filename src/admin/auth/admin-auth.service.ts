@@ -22,6 +22,7 @@ export class AdminAuthService {
   ) {}
 
   private toAdminResponse(admin: AdminEntity) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...safe } = admin as any;
     return safe;
   }
