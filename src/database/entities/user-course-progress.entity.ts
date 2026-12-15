@@ -43,6 +43,9 @@ export class UserCourseProgressEntity extends CustomEntity {
   @Column({ type: 'timestamp', nullable: true })
   lastAccessedAt: Date | null; // When the user last accessed the course
 
+  @Column({ type: 'int', nullable: true })
+  lastLessonId: number | null;
+
   @OneToMany(() => UserLessonProgressEntity, (ulp) => ulp.userCourseProgress)
   lessonProgress: UserLessonProgressEntity[];
 }

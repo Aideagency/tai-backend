@@ -9,6 +9,9 @@ import { CounsellingModule } from 'src/counselling/counselling.module';
 import { BooksModule } from 'src/books/books.module';
 import { CoursesModule } from 'src/courses/courses.module';
 import { NuggetsModule } from 'src/nuggets/nuggets.module';
+import { LearningPathModule } from 'src/learning-path/learning-path.module';
+import { AppContentModule } from 'src/app-content/app-content.module';
+import { PreferencesModule } from 'src/preferences/preferences.module';
 
 @Module({
   imports: [
@@ -19,7 +22,10 @@ import { NuggetsModule } from 'src/nuggets/nuggets.module';
     CounsellingModule,
     BooksModule,
     CoursesModule,
-    NuggetsModule
+    NuggetsModule,
+    LearningPathModule,
+    AppContentModule,
+    PreferencesModule,
   ],
   controllers: [AdminViewsController],
   providers: [AdminViewsService],

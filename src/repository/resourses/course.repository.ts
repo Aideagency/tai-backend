@@ -87,6 +87,24 @@ export class CourseRepository extends BaseRepository<
     return course;
   }
 
+  async findById(id: number): Promise<CourseEntity | null> {
+    return this.repo.findOne({ where: { id } });
+  }
+
+  async listTitles(): Promise<Pick<CourseEntity, 'id' | 'title'>[]> {
+    return this.repo.find({
+      select: { id: true, title: true },
+      order: { title: 'ASC' },
+    });
+  }
+
+  async prerequisiteMap(): Promise<Map<number, number | null>> {
+    const rows = await this.repo.find({
+      select: { id: true, prerequisiteCourseId: true },
+    });
+    return new Map(rows.map((row) => [row.id, row.prerequisiteCourseId]));
+  }
+
   async deleteById(id: number): Promise<void> {
     await this.repo.delete({ id });
   }
@@ -193,9 +211,9 @@ export class CourseRepository extends BaseRepository<
 
     const qb = this.repo.createQueryBuilder('c');
 
-    // filters
-    if (filters.status)
-      qb.andWhere('c.status = :status', { status: filters.status });
+    qb.where('c.status = :published', {
+      published: PublishStatus.PUBLISHED,
+    }).andWhere('c.deleted = false');
 
     if (filters.q && filters.q.trim()) {
       qb.andWhere('LOWER(c.title) LIKE :q', {

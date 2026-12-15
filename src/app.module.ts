@@ -26,6 +26,11 @@ import { AdminAuthModule } from './admin/auth/admin-auth.module';
 import { CounsellingModule } from './counselling/counselling.module';
 import { RefundRequestModule } from './refund-request/refund-request.module';
 import { CoursesModule } from './courses/courses.module';
+import { OnboardingModule } from './onboarding/onboarding.module';
+import { LearningPathModule } from './learning-path/learning-path.module';
+import { AssessmentsModule } from './assessments/assessments.module';
+import { PreferencesModule } from './preferences/preferences.module';
+import { AppContentModule } from './app-content/app-content.module';
 import { ArticlesModule } from './articles/articles.module';
 import { BooksModule } from './books/books.module';
 
@@ -56,6 +61,11 @@ import { BooksModule } from './books/books.module';
     CounsellingModule,
     RefundRequestModule,
     CoursesModule,
+    OnboardingModule,
+    LearningPathModule,
+    PreferencesModule,
+    AssessmentsModule,
+    AppContentModule,
     ArticlesModule,
     BooksModule,
     // PaymentModule,

@@ -29,6 +29,8 @@ import {
 } from 'src/repository/resourses/course.repository';
 import { LessonRepository } from 'src/repository/resourses/lesson.repository';
 import { TransactionRepository } from 'src/repository/transaction/transaction.repository';
+import { UserCourseProgressRepository } from 'src/repository/resourses/user-course-progress.repository';
+import { CourseStatus } from 'src/database/entities/user-course-progress.entity';
 
 export type CreateCoursePayload = {
   title: string;
@@ -53,6 +55,7 @@ export class CoursesService {
     @Inject(forwardRef(() => PaymentService))
     private readonly paymentService: PaymentService,
     private readonly transactionRepo: TransactionRepository,
+    private readonly progressRepo: UserCourseProgressRepository,
     private readonly emailService: EmailService,
     private readonly logger: TracerLogger,
   ) {}
@@ -151,6 +154,37 @@ export class CoursesService {
     }
   }
 
+  async findOneForUser(courseId: number, userId: number) {
+    const course = await this.findOne(courseId);
+    const prerequisite = await this.activePrerequisite(course);
+    return {
+      ...course,
+      prerequisite: prerequisite
+        ? { id: prerequisite.id, title: prerequisite.title }
+        : null,
+      isLocked: await this.isLocked(userId, course.id, prerequisite),
+    };
+  }
+
+  private activePrerequisite(course: CourseEntity) {
+    return course.prerequisiteCourseId
+      ? this.courseRepo.findById(course.prerequisiteCourseId)
+      : null;
+  }
+
+  private async isLocked(
+    userId: number,
+    courseId: number,
+    prerequisite: CourseEntity | null,
+  ) {
+    if (!prerequisite) return false;
+    if (await this.courseAccessRepo.hasActiveAccess(userId, courseId)) {
+      return false;
+    }
+    const progress = await this.progressRepo.findRow(userId, prerequisite.id);
+    return progress?.status !== CourseStatus.COMPLETED;
+  }
+
   async list(userId: number, filters: CourseListFilters) {
     return this.courseRepo.listForUser(userId, filters);
   }
@@ -191,6 +225,16 @@ export class CoursesService {
     );
     if (hasAccess) {
       throw new BadRequestException('You are already enrolled in this course');
+    }
+
+    const prerequisite = await this.activePrerequisite(course);
+    if (
+      prerequisite &&
+      (await this.isLocked(userId, course.id, prerequisite))
+    ) {
+      throw new ForbiddenException(
+        `Finish ${prerequisite.title} to unlock this course`,
+      );
     }
 
     // FREE enrollment

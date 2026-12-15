@@ -2,6 +2,7 @@
 import {
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Post,
@@ -18,6 +19,9 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CoursesService } from './courses.service';
+import { CourseProgressService } from './course-progress.service';
+import { CourseCertificatesService } from './course-certificates.service';
+import { Request } from 'express';
 import { JwtGuards } from 'src/auth/jwt.guards';
 import { ListCoursesQueryDto as CoursesQueryDto } from './dtos/list-courses.query.dto';
 
@@ -26,14 +30,17 @@ import { ListCoursesQueryDto as CoursesQueryDto } from './dtos/list-courses.quer
 @UseGuards(JwtGuards) // remove this if courses should be public
 @Controller('courses')
 export class CoursesController {
-  constructor(private readonly coursesService: CoursesService) {}
+  constructor(
+    private readonly coursesService: CoursesService,
+    private readonly courseProgressService: CourseProgressService,
+    private readonly certificatesService: CourseCertificatesService,
+  ) {}
 
   /**
    * LIST COURSES
-   * Returns a paginated list of courses.
+   * Returns a paginated list of published courses.
    * Supports:
    * - search by title (q)
-   * - filter by status
    * - pagination (page, pageSize)
    * Response: { items, meta }
    */
@@ -41,7 +48,7 @@ export class CoursesController {
   @ApiOperation({
     summary: 'List courses',
     description:
-      'Returns a paginated list of courses. Supports optional search by title, status filter, and pagination.',
+      'Returns a paginated list of published courses. Supports optional search by title and pagination.',
   })
   @ApiOkResponse({ description: 'List courses (paginated)' })
   async listCourses(@Query() query: CoursesQueryDto, @Req() req: any) {
@@ -66,8 +73,11 @@ export class CoursesController {
     example: 12,
   })
   @ApiOkResponse({ description: 'Get course by id' })
-  async getCourse(@Param('courseId', ParseIntPipe) courseId: number) {
-    return this.coursesService.findOne(courseId);
+  async getCourse(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Req() req: { user: { id: number } },
+  ) {
+    return this.coursesService.findOneForUser(courseId, req.user.id);
   }
 
   /**
@@ -162,5 +172,59 @@ export class CoursesController {
     @Req() req: any,
   ) {
     return this.coursesService.enroll(req, courseId);
+  }
+
+  @Get(':courseId/progress')
+  @ApiOperation({ summary: "Caller's progress in a course they can access" })
+  getProgress(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Req() req: { user: { id: number } },
+  ) {
+    return this.courseProgressService.get(req.user.id, courseId);
+  }
+
+  @Get(':courseId/certificate')
+  @ApiOperation({ summary: "Caller's certificate for a finished course" })
+  getCertificate(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Req() req: Request & { user: { id: number } },
+  ) {
+    return this.certificatesService.issue(
+      req.user.id,
+      courseId,
+      `${req.protocol}://${req.get('host')}`,
+    );
+  }
+
+  @Post(':courseId/lessons/:lessonId/open')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Record that the caller opened a lesson' })
+  openLesson(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Req() req: { user: { id: number } },
+  ) {
+    return this.courseProgressService.openLesson(
+      req.user.id,
+      courseId,
+      lessonId,
+    );
+  }
+
+  @Post(':courseId/lessons/:lessonId/complete')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Mark a lesson complete and recompute course progress',
+  })
+  completeLesson(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Req() req: { user: { id: number } },
+  ) {
+    return this.courseProgressService.completeLesson(
+      req.user.id,
+      courseId,
+      lessonId,
+    );
   }
 }

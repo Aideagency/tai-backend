@@ -72,6 +72,7 @@
                   <th class="px-3 py-2 text-left font-medium">Birth Date</th>
                   <th class="px-3 py-2 text-left font-medium">Phone</th>
                   <th class="px-3 py-2 text-left font-medium">Community</th>
+                  <th class="px-3 py-2 text-left font-medium">Heard about us</th>
                   <th class="px-3 py-2 text-left font-medium text-right">Actions</th>
                 </tr>
               </thead>
@@ -126,6 +127,9 @@
                     <span class="text-gray-400 text-[10px]">None</span>
                     <% } %>
                   </td>
+                  <td class="px-3 py-2 text-gray-700">
+                    <%= user.heardAboutUs || '-' %>
+                  </td>
                   <td class="px-3 py-2 text-right">
                     <button type="button" class="inline-flex items-center rounded-md border border-red-500 text-red-600 px-2 py-1 text-[11px] font-semibold hover:bg-red-50 transition" data-user-id="<%= user.id %>" data-user-name="<%= (user.first_name || '') + ' ' + (user.last_name || '') %>" onclick="openDeleteModal(this)">
                       Delete
@@ -135,7 +139,7 @@
                 <% }) %>
                 <% } else { %>
                 <tr>
-                  <td colspan="8" class="px-3 py-6 text-center text-gray-500 text-xs">
+                  <td colspan="9" class="px-3 py-6 text-center text-gray-500 text-xs">
                     No users found.
                   </td>
                 </tr>

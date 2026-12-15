@@ -17,6 +17,7 @@ import {
   LessonAttachmentEntity,
 } from 'src/database/entities/lesson-attachment.entity';
 import { AdminListCoursesQueryDto } from './dtos/admin-list-courses.query.dto';
+import { unlockChainError } from './course-prerequisite';
 
 // --- you will later move these into dto files; for now keep it simple ---
 export type CreateLessonPayload = {
@@ -89,6 +90,10 @@ export class AdminCoursesService {
     return this.courseRepo.save(course);
   }
 
+  courseOptions() {
+    return this.courseRepo.listTitles();
+  }
+
   async updateCourse(
     id: number,
     dto: any,
@@ -131,6 +136,22 @@ export class AdminCoursesService {
     }
 
     if (dto.price !== undefined) course.price = dto.price ?? null;
+
+    if (dto.issuesCertificate !== undefined) {
+      course.issuesCertificate = dto.issuesCertificate;
+    }
+
+    if (dto.prerequisiteCourseId !== undefined) {
+      if (dto.prerequisiteCourseId !== null) {
+        const error = unlockChainError(
+          id,
+          dto.prerequisiteCourseId,
+          await this.courseRepo.prerequisiteMap(),
+        );
+        if (error) throw new BadRequestException(error);
+      }
+      course.prerequisiteCourseId = dto.prerequisiteCourseId;
+    }
 
     if (
       course.isFree === false &&

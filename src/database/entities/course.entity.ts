@@ -1,4 +1,4 @@
-import { Column, Entity, OneToMany, Index, ManyToOne } from 'typeorm';
+import { Column, Entity, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { CustomEntity } from './custom.entity';
 import { LessonEntity } from './lesson.entity';
 // import { UserCourseProgressEntity } from './user-course-progress.entity';
@@ -44,4 +44,14 @@ export class CourseEntity extends CustomEntity {
 
   @OneToMany(() => LessonEntity, (lesson) => lesson.course)
   lessons: LessonEntity[];
+
+  @Column({ type: 'boolean', default: false })
+  issuesCertificate: boolean;
+
+  @Column({ type: 'int', nullable: true })
+  prerequisiteCourseId: number | null;
+
+  @ManyToOne(() => CourseEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'prerequisiteCourseId' })
+  prerequisiteCourse: CourseEntity | null;
 }

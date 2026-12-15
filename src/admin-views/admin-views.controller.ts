@@ -26,6 +26,14 @@ import { GetCounsellingBookingsFilterDto } from 'src/counselling/dtos/get-counse
 import { AdminBooksQueryDto } from 'src/books/dtos/admin-books-query.dto';
 import { AdminListCoursesQueryDto } from 'src/courses/dtos/admin-list-courses.query.dto';
 import { NuggetSearchQueryDto } from 'src/nuggets/dtos/nugget-search-query.dto';
+import { LearningPathAdminService } from 'src/learning-path/learning-path-admin.service';
+import { PreferencesService } from 'src/preferences/preferences.service';
+import { AdminCoursesService } from 'src/courses/admin-courses.service';
+import {
+  AppContentService,
+  CATEGORY_KEYS,
+  CATEGORY_LABELS,
+} from 'src/app-content/app-content.service';
 
 @Controller('admin-views')
 @ApiExcludeController()
@@ -33,7 +41,41 @@ export class AdminViewsController {
   constructor(
     private readonly adminAuthService: AdminAuthService,
     private readonly viewsService: AdminViewsService,
+    private readonly learningPathAdminService: LearningPathAdminService,
+    private readonly preferencesService: PreferencesService,
+    private readonly appContentService: AppContentService,
+    private readonly adminCoursesService: AdminCoursesService,
   ) {}
+
+  @Get('learning-paths')
+  @UseGuards(AdminJwtGuard)
+  @Render('learning-paths')
+  async getLearningPaths(@Req() req: { user: unknown; originalUrl: string }) {
+    return {
+      admin: req.user,
+      ...(await this.learningPathAdminService.overview()),
+      currentPath: req.originalUrl,
+    };
+  }
+
+  @Get('category-descriptions')
+  @UseGuards(AdminJwtGuard)
+  @Render('category-descriptions')
+  async getCategoryDescriptions(
+    @Req() req: { user: unknown; originalUrl: string },
+  ) {
+    const { descriptions } =
+      await this.appContentService.getCategoryDescriptions();
+    return {
+      admin: req.user,
+      categories: CATEGORY_KEYS.map((key) => ({
+        key,
+        label: CATEGORY_LABELS[key],
+        value: descriptions[key],
+      })),
+      currentPath: req.originalUrl,
+    };
+  }
 
   @Get('login')
   @Render('login')
@@ -94,10 +136,16 @@ export class AdminViewsController {
       q: q || '',
       pageSize: 20,
     });
+    const referralAnswers = await this.preferencesService.referralAnswersFor(
+      response.items.map((user) => user.id),
+    );
 
     return {
       admin: req.user,
-      items: response.items,
+      items: response.items.map((user) => ({
+        ...user,
+        heardAboutUs: referralAnswers.get(user.id) ?? null,
+      })),
       meta: response.meta,
       q: q || '',
       currentPath: req.originalUrl,
@@ -286,6 +334,7 @@ export class AdminViewsController {
     return {
       admin: req.user,
       items,
+      courseOptions: await this.adminCoursesService.courseOptions(),
 
       // match your EJS pagination structure
       meta: {
