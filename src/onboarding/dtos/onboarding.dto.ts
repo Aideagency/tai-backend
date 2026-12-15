@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsEmail, IsEnum, IsObject } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsObject,
+  IsOptional,
+} from 'class-validator';
 import { LifeStage } from 'src/database/entities/user-onboarding.entity';
 
 export class UpsertOnboardingDto {
@@ -16,9 +22,13 @@ export class UpsertOnboardingDto {
   @IsObject()
   answers: Record<string, unknown>;
 
-  @ApiProperty()
+  @ApiProperty({
+    required: false,
+    description: 'Leave out to keep the current choice.',
+  })
+  @IsOptional()
   @IsBoolean()
-  shareAnswersWithPartner: boolean;
+  shareAnswersWithPartner?: boolean;
 }
 
 export class UpdateOnboardingPrivacyDto {

@@ -9,14 +9,17 @@ import {
   PartnerLinkEntity,
   PartnerLinkStatus,
 } from 'src/database/entities/partner-link.entity';
-import { LifeStage } from 'src/database/entities/user-onboarding.entity';
 import { UserEntity } from 'src/database/entities/user.entity';
 import { EmailService } from 'src/infrastructure/communication/email/email.service';
 import { TracerLogger } from 'src/logger/logger.service';
 import { OnboardingRepository } from 'src/repository/onboarding/onboarding.repository';
 import { PartnerLinkRepository } from 'src/repository/onboarding/partner-link.repository';
 import { UserRepository } from 'src/repository/user/user.repository';
-import { OnboardingView, toOnboardingView } from './onboarding.service';
+import {
+  KIND_BY_LIFE_STAGE,
+  OnboardingView,
+  toOnboardingView,
+} from './onboarding.service';
 
 export type Caller = {
   id: number;
@@ -46,12 +49,6 @@ type IncomingInviteView = {
   kind: PartnerKind;
   from: PartnerPerson;
   createdAt: Date;
-};
-
-const KIND_BY_LIFE_STAGE: Partial<Record<LifeStage, PartnerKind>> = {
-  [LifeStage.MARRIED]: PartnerKind.SPOUSE,
-  [LifeStage.SINGLE_OR_DATING]: PartnerKind.PARTNER,
-  [LifeStage.ENGAGED]: PartnerKind.PARTNER,
 };
 
 const toPerson = (user: UserEntity): PartnerPerson => ({

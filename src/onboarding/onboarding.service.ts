@@ -8,12 +8,20 @@ import {
   OnboardingAnswers,
   UserOnboardingEntity,
 } from 'src/database/entities/user-onboarding.entity';
+import { PartnerKind } from 'src/database/entities/partner-link.entity';
 import { OnboardingRepository } from 'src/repository/onboarding/onboarding.repository';
 import {
   UpdateOnboardingPrivacyDto,
   UpsertOnboardingDto,
 } from './dtos/onboarding.dto';
 import { validateOnboardingAnswers } from './onboarding-answers';
+
+/** The kind of partner each life stage can link to; stages not listed cannot link. */
+export const KIND_BY_LIFE_STAGE: Partial<Record<LifeStage, PartnerKind>> = {
+  [LifeStage.MARRIED]: PartnerKind.SPOUSE,
+  [LifeStage.SINGLE_OR_DATING]: PartnerKind.PARTNER,
+  [LifeStage.ENGAGED]: PartnerKind.PARTNER,
+};
 
 export type OnboardingView = {
   lifeStage: LifeStage;
@@ -57,7 +65,10 @@ export class OnboardingService {
 
     entity.lifeStage = dto.lifeStage;
     entity.answers = result.answers;
-    entity.shareAnswersWithPartner = dto.shareAnswersWithPartner;
+    // Sharing only exists alongside partner linking, and an edit that leaves it out keeps the stored choice.
+    entity.shareAnswersWithPartner =
+      KIND_BY_LIFE_STAGE[dto.lifeStage] !== undefined &&
+      (dto.shareAnswersWithPartner ?? entity.shareAnswersWithPartner ?? false);
 
     const saved = await this.onboardingRepo.persist(entity);
     return { onboarding: toOnboardingView(saved) };
