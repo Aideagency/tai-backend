@@ -49,18 +49,13 @@ import { UserLessonProgressEntity } from 'src/database/entities/user-lesson-prog
 import { LessonEntity } from 'src/database/entities/lesson.entity';
 import { CourseRepository } from './resourses/course.repository';
 import { UserCourseProgressRepository } from './resourses/user-course-progress.repository';
-import { UserLessonProgressRepository } from './resourses/user-lesson-progress.repository';
 import { LessonRepository } from './resourses/lesson.repository';
 import { BookRepository } from './book/book.repository';
 import { BookEntity } from 'src/database/entities/book.entity';
 import { UserBookDownloadEntity } from 'src/database/entities/user-book-download.entity';
 // import { UserSectionProgressRepository } from './resourses/user-section-progress.repository';
-import { UserSectionProgressEntity } from 'src/database/entities/user-section-progress.entity';
 import { CourseAccessRepository } from './resourses/course-access.repository';
 import { CourseAccessEntity } from 'src/database/entities/course-access.entity';
-import { LessonSectionRepository } from './resourses/lesson-section.repository';
-import { SectionAttachmentRepository } from './resourses/section-attachment.repository';
-import { SectionAttachmentEntity } from 'src/database/entities/section-attachment.entity';
 import { LessonAttachmentEntity } from 'src/database/entities/lesson-attachment.entity';
 import { DailyNuggetEntity } from 'src/database/entities/daily-nugget.entity';
 import { NuggetRotationStateEntity } from 'src/database/entities/nugget-rotation-state.entity';

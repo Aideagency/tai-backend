@@ -29,13 +29,6 @@ export class UserCourseProgressRepository extends BaseRepository<
     super(repo);
   }
 
-  async getForUserCourse(userId: number, courseId: number) {
-    return this.repository.findOne({
-      where: { userId, courseId },
-      relations: ['course'], // no more lessonProgress relation
-    });
-  }
-
   async enrollIfNotExists(userId: number, courseId: number) {
     const course = await this.courseRepo.findOne({ where: { id: courseId } });
     if (!course) throw new NotFoundException('Course not found');
