@@ -10,13 +10,13 @@
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
   <style>
     :root {
-      --color-primary: #55D368;
-      --color-primary-light: #6FE886;
-      --color-primary-dark: #2FA748;
+      --color-primary: #001F3F;
+      --color-primary-light: #5F87AF;
+      --color-primary-dark: #00152B;
 
-      --color-secondary: #8EE29A;
-      --color-secondary-light: #A8F7B3;
-      --color-secondary-dark: #65B171;
+      --color-secondary: #C1D2E2;
+      --color-secondary-light: #DAE6F3;
+      --color-secondary-dark: #0F3459;
     }
   </style>
 </head>
@@ -211,7 +211,7 @@
                   <!-- Status -->
                   <td class="px-3 py-2">
                     <% if (challenge.status === 'ACTIVE') { %>
-                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-green-50 text-green-700">
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#F7FAFC] text-[#001F3F]">
                       Active
                     </span>
                     <% } else if (challenge.status === 'DRAFT') { %>
@@ -236,7 +236,7 @@
                   <!-- Require dual confirmation -->
                   <td class="px-3 py-2 text-gray-700">
                     <% if (challenge.requireDualConfirmation) { %>
-                    <span class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-medium">
+                    <span class="inline-flex items-center rounded-full bg-[#F7FAFC] text-[#001F3F] px-2 py-0.5 text-[10px] font-medium">
                       Yes
                     </span>
                     <% } else { %>

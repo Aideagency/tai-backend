@@ -12,13 +12,13 @@
 
   <style>
     :root {
-      --color-primary: #55D368;
-      --color-primary-light: #6FE886;
-      --color-primary-dark: #2FA748;
+      --color-primary: #001F3F;
+      --color-primary-light: #5F87AF;
+      --color-primary-dark: #00152B;
 
-      --color-secondary: #8EE29A;
-      --color-secondary-light: #A8F7B3;
-      --color-secondary-dark: #65B171;
+      --color-secondary: #C1D2E2;
+      --color-secondary-light: #DAE6F3;
+      --color-secondary-dark: #0F3459;
     }
 
     .custom-scrollbar::-webkit-scrollbar {
@@ -109,7 +109,7 @@
                 <!-- Status -->
                 <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium
                     <%= challenge?.status === 'ACTIVE'
-                      ? 'bg-green-50 text-green-700'
+                      ? 'bg-[#F7FAFC] text-[#001F3F]'
                       : challenge?.status === 'DRAFT'
                       ? 'bg-yellow-50 text-yellow-700'
                       : challenge?.status === 'COMPLETED'
@@ -147,7 +147,7 @@
                 <!-- Dual confirm -->
                 <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium
                     <%= challenge?.requireDualConfirmation
-                      ? 'bg-emerald-50 text-emerald-700'
+                      ? 'bg-[#F7FAFC] text-[#001F3F]'
                       : 'bg-gray-100 text-gray-500' %>">
                   Dual confirmation: <span class="font-semibold ml-1"><%= challenge?.requireDualConfirmation ? 'Yes' : 'No' %></span>
                 </span>
@@ -267,7 +267,7 @@
 
                   <td class="px-3 py-2">
                     <% if (t.isMilestone) { %>
-                    <span class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-medium">
+                    <span class="inline-flex items-center rounded-full bg-[#F7FAFC] text-[#001F3F] px-2 py-0.5 text-[10px] font-medium">
                       Yes
                     </span>
                     <% } else { %>

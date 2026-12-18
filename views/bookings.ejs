@@ -8,13 +8,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --color-primary: #55D368;
-      --color-primary-light: #6FE886;
-      --color-primary-dark: #2FA748;
+      --color-primary: #001F3F;
+      --color-primary-light: #5F87AF;
+      --color-primary-dark: #00152B;
 
-      --color-secondary: #8EE29A;
-      --color-secondary-light: #A8F7B3;
-      --color-secondary-dark: #65B171;
+      --color-secondary: #C1D2E2;
+      --color-secondary-light: #DAE6F3;
+      --color-secondary-dark: #0F3459;
     }
   </style>
 </head>
@@ -170,7 +170,7 @@
                   <!-- Status -->
                   <td class="px-3 py-2">
                     <% if (booking.status === 'CONFIRMED') { %>
-                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-green-50 text-green-700">
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#F7FAFC] text-[#001F3F]">
                       Confirmed
                     </span>
                     <% } else if (booking.status === 'PENDING_PAYMENT') { %>
@@ -182,7 +182,7 @@
                       Cancelled
                     </span>
                     <% } else if (booking.status === 'COMPLETED') { %>
-                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-50 text-emerald-700">
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#F7FAFC] text-[#001F3F]">
                       Completed
                     </span>
                     <% } else if (booking.status === 'NO_SHOW') { %>
@@ -221,7 +221,7 @@
                   <!-- Price -->
                   <td class="px-3 py-2 text-gray-700">
                     <% if (booking.priceAtBooking === null || booking.priceAtBooking === 0) { %>
-                    <span class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-medium">
+                    <span class="inline-flex items-center rounded-full bg-[#F7FAFC] text-[#001F3F] px-2 py-0.5 text-[10px] font-medium">
                       Free
                     </span>
                     <% } else { %>
@@ -234,7 +234,7 @@
                   <!-- Attended -->
                   <td class="px-3 py-2 text-center">
                     <% if (booking.attended) { %>
-                    <span class="inline-flex items-center rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-[10px] font-medium">
+                    <span class="inline-flex items-center rounded-full bg-[#F7FAFC] text-[#001F3F] px-2 py-0.5 text-[10px] font-medium">
                       Yes
                     </span>
                     <% } else { %>
