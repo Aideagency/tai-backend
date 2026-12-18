@@ -8,13 +8,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --color-primary: #55D368;
-      --color-primary-light: #6FE886;
-      --color-primary-dark: #2FA748;
+      --color-primary: #001F3F;
+      --color-primary-light: #5F87AF;
+      --color-primary-dark: #00152B;
 
-      --color-secondary: #8EE29A;
-      --color-secondary-light: #A8F7B3;
-      --color-secondary-dark: #65B171;
+      --color-secondary: #C1D2E2;
+      --color-secondary-light: #DAE6F3;
+      --color-secondary-dark: #0F3459;
     }
   </style>
 </head>
@@ -65,9 +65,9 @@
               <p class="text-[11px] font-medium uppercase tracking-wide text-gray-500">Total Posts</p>
               <p class="mt-1 text-2xl font-bold text-gray-900"><%= stats?.totalPosts || 0 %></p>
             </a>
-            <a href="/admin-views/posts?status=active" class="rounded-xl border border-green-100 bg-green-50 px-4 py-3 transition hover:border-green-300 hover:bg-white">
-              <p class="text-[11px] font-medium uppercase tracking-wide text-green-700">Active</p>
-              <p class="mt-1 text-2xl font-bold text-green-700"><%= stats?.activePosts || 0 %></p>
+            <a href="/admin-views/posts?status=active" class="rounded-xl border border-[#F0F4F9] bg-[#F7FAFC] px-4 py-3 transition hover:border-[#CCDCEB] hover:bg-white">
+              <p class="text-[11px] font-medium uppercase tracking-wide text-[#001F3F]">Active</p>
+              <p class="mt-1 text-2xl font-bold text-[#001F3F]"><%= stats?.activePosts || 0 %></p>
             </a>
             <a href="/admin-views/posts?status=deactivated" class="rounded-xl border border-red-100 bg-red-50 px-4 py-3 transition hover:border-red-300 hover:bg-white">
               <p class="text-[11px] font-medium uppercase tracking-wide text-red-700">Deactivated</p>
@@ -131,7 +131,7 @@
                   </td>
                   <td class="px-3 py-3">
                     <% if (post.isActive) { %>
-                    <span class="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+                    <span class="inline-flex items-center rounded-full bg-[#F0F4F9] px-2 py-0.5 text-[10px] font-semibold text-[#001F3F]">
                       Active
                     </span>
                     <% } else { %>
