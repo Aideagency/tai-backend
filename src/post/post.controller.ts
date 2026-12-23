@@ -40,7 +40,7 @@ export class PostController {
   @ApiOperation({
     summary: 'Create a post',
     description:
-      'Creates a post. Accepts multipart/form-data and uploads up to 4 attachment files to Cloudinary.',
+      'Creates a post. Accepts multipart/form-data and uploads up to 4 attachment files to file storage.',
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({

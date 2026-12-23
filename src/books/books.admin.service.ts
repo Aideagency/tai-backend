@@ -12,14 +12,14 @@ import {
 import { CreateBookDto } from './dtos/create-book.dto';
 import { UpdateBookDto } from './dtos/update-book.dto';
 import { BookRepository } from 'src/repository/book/book.repository';
-import { CloudinaryService } from 'src/infrastructure/cloudinary/cloudinary.service';
+import { StorageService } from 'src/infrastructure/storage/storage.service';
 import { AdminBooksQueryDto } from './dtos/admin-books-query.dto';
 
 @Injectable()
 export class AdminBooksService {
   constructor(
     private readonly bookRepo: BookRepository,
-    private readonly cloudinary: CloudinaryService,
+    private readonly storage: StorageService,
   ) {}
 
   // ---------- helpers ----------
@@ -73,14 +73,14 @@ export class AdminBooksService {
     let pdf;
 
     if (files?.coverImage) {
-      coverImage = await this.cloudinary.uploadFile(files.coverImage, {
+      coverImage = await this.storage.uploadFile(files.coverImage, {
         folder: 'books/covers',
         resourceType: 'image',
       });
     }
 
     if (files?.pdfFile && dto.ownershipType === BookOwnershipType.IN_HOUSE) {
-      pdf = await this.cloudinary.uploadFile(files.pdfFile, {
+      pdf = await this.storage.uploadFile(files.pdfFile, {
         folder: 'books/pdfs',
         resourceType: 'raw', // important for PDFs
       });
@@ -110,10 +110,10 @@ export class AdminBooksService {
     // Replace cover image
     if (files?.coverImage) {
       if (book.coverImagePublicId) {
-        await this.cloudinary.deleteFile(book.coverImagePublicId, 'image');
+        await this.storage.deleteFile(book.coverImagePublicId);
       }
 
-      const cover = await this.cloudinary.uploadFile(files.coverImage, {
+      const cover = await this.storage.uploadFile(files.coverImage, {
         folder: 'books/covers',
       });
 
@@ -124,10 +124,10 @@ export class AdminBooksService {
     // Replace PDF
     if (files?.pdfFile) {
       if (book.pdfPublicId) {
-        await this.cloudinary.deleteFile(book.pdfPublicId, 'raw');
+        await this.storage.deleteFile(book.pdfPublicId);
       }
 
-      const pdf = await this.cloudinary.uploadFile(files.pdfFile, {
+      const pdf = await this.storage.uploadFile(files.pdfFile, {
         folder: 'books/pdfs',
         resourceType: 'raw',
       });

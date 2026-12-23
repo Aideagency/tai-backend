@@ -2,7 +2,7 @@
 
 TAI Backend is the NestJS API and admin server for The Agudah Institute platform. It powers authentication, user profiles, community features, learning resources, events, counselling bookings, payments, books, articles, and the server-rendered admin dashboard.
 
-The project is organized as a modular Nest application backed by PostgreSQL/TypeORM, with integrations for Supabase auth, Paystack payments, Cloudinary media, Resend/SMTP/SendGrid email, the Bible API, WordPress articles, Google OAuth, and Zoho Learn.
+The project is organized as a modular Nest application backed by PostgreSQL/TypeORM, with integrations for Supabase auth, Paystack payments, Cloudflare R2 file storage, Resend/SMTP/SendGrid email, the Bible API, WordPress articles, Google OAuth, and Zoho Learn.
 
 ## Core Features
 
@@ -13,7 +13,7 @@ The project is organized as a modular Nest application backed by PostgreSQL/Type
 - **Spiritual growth challenges**: challenge creation, tasks, enrollment, daily task progress, partner confirmations, completion flows, reflections, and badges.
 - **Events and counselling**: event registration, counselling booking, payment confirmation, cancellation, refund request flows, and admin listing views.
 - **Payments**: Paystack initialization, verification, webhook processing, transaction records, and refund handling.
-- **Infrastructure**: PostgreSQL migrations, repository abstraction, email templates, Cloudinary uploads, structured logging, Swagger API docs, and EJS static/admin assets.
+- **Infrastructure**: PostgreSQL migrations, repository abstraction, email templates, Cloudflare R2 file storage, structured logging, Swagger API docs, and EJS static/admin assets.
 
 ## Tech Stack
 
@@ -22,7 +22,7 @@ The project is organized as a modular Nest application backed by PostgreSQL/Type
 - PostgreSQL with TypeORM
 - EJS admin views
 - Passport strategies for JWT, local auth, Google OAuth, and Supabase
-- Paystack, Cloudinary, Resend, SendGrid, Nodemailer, Zoho Learn, WordPress, and Bible API integrations
+- Paystack, Cloudflare R2, Resend, SendGrid, Nodemailer, Zoho Learn, WordPress, and Bible API integrations
 
 ## Project Structure
 
@@ -41,7 +41,7 @@ src/
   courses/           Course, lesson, section, attachment, and progress APIs
   database/          TypeORM entities and migrations
   event/             Events, registrations, and cancellation flows
-  infrastructure/    Email and Cloudinary providers
+  infrastructure/    Email and file storage (Cloudflare R2) providers
   nuggets/           Nuggets, daily nuggets, likes, comments, and shares
   payment/           Paystack transactions and webhooks
   post/              Social posts, likes, and comments
@@ -154,7 +154,7 @@ Swagger is configured in `src/main.ts` and mounted at `/api/v1/backend`. Most AP
 
 ## Environment
 
-Use `.env.example` as the source of truth for local configuration. At minimum, local development needs `PORT`, `NODE_ENV`, `DATABASE_URL`, JWT/session secrets, and credentials for whichever external services your flow exercises.
+Use `.env.example` as the source of truth for local configuration. At minimum, local development needs `PORT`, `NODE_ENV`, `DATABASE_URL`, JWT/session secrets, the five `R2_*` storage settings (the app refuses to start without them), and credentials for whichever external services your flow exercises.
 
 Do not commit real secrets.
 

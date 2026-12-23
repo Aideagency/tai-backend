@@ -37,7 +37,7 @@ export class PostAttachmentDto {
 
   @ApiProperty({
     description: 'Public URL for the attachment.',
-    example: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
+    example: 'https://media.example.com/posts/attachments/sample.jpg',
     maxLength: 2000,
   })
   @IsString({ message: 'Attachment URL must be a string.' })
@@ -60,7 +60,7 @@ export class PostAttachmentDto {
   title?: string;
 
   @ApiPropertyOptional({
-    description: 'Optional provider public ID, useful for Cloudinary cleanup.',
+    description: 'Optional storage key, used to delete the file later.',
     example: 'posts/family-values/sample',
     maxLength: 500,
   })

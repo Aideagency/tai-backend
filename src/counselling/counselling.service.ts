@@ -28,7 +28,7 @@ import {
 } from 'src/database/entities/refund-request.entity';
 import { RefundRequestRepository } from 'src/repository/refund/refund-request.repository';
 import { RescheduleBookingDto } from './dtos/reshedule-booking.dto';
-import { CloudinaryService } from 'src/infrastructure/cloudinary/cloudinary.service';
+import { StorageService } from 'src/infrastructure/storage/storage.service';
 import { BookingHistoryQueryDto } from './dtos/booking-history-query.dto';
 // import { GetCounsellingsFilterDto } from './dtos/get-counselling-query.dto';
 
@@ -43,7 +43,7 @@ export class CounsellingService {
     private readonly emailService: EmailService,
     private readonly logger: TracerLogger,
     private readonly refundRequestRepo: RefundRequestRepository,
-    private readonly cloudinary: CloudinaryService,
+    private readonly storage: StorageService,
   ) {}
 
   /** ---------- Counselling CRUD ---------- */
@@ -54,7 +54,7 @@ export class CounsellingService {
     file?: Express.Multer.File,
   ): Promise<CounsellingEntity> {
     if (file) {
-      const uploadRes = await this.cloudinary.uploadFile(file, {
+      const uploadRes = await this.storage.uploadFile(file, {
         folder: 'counselling/profile-pictures',
         resourceType: 'image',
       });
@@ -79,9 +79,9 @@ export class CounsellingService {
     }
     if (file) {
       if (counselling.coverUrlPublicId) {
-        await this.cloudinary.deleteFile(counselling.coverUrlPublicId, 'image');
+        await this.storage.deleteFile(counselling.coverUrlPublicId);
       }
-      const uploadRes = await this.cloudinary.uploadFile(file, {
+      const uploadRes = await this.storage.uploadFile(file, {
         folder: 'counselling/profile-pictures',
         resourceType: 'image',
       });

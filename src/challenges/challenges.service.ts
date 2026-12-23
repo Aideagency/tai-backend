@@ -28,7 +28,7 @@ import {
 import { CommunityTag } from 'src/database/entities/user.entity';
 import { CreateChallengeTaskDto } from './dtos/create-challenge-task.dto';
 import { UpdateChallengeTaskDto } from './dtos/update-challenge-task.dto';
-import { CloudinaryService } from 'src/infrastructure/cloudinary/cloudinary.service';
+import { StorageService } from 'src/infrastructure/storage/storage.service';
 
 @Injectable()
 export class ChallengesService {
@@ -40,7 +40,7 @@ export class ChallengesService {
     private readonly challengeRepo: ChallengeRepository,
     private readonly challengeTaskRepo: ChallengeTaskRepository,
     private readonly userChallengeRepo: UserChallengesRepository,
-    private readonly cloudinary: CloudinaryService,
+    private readonly storage: StorageService,
   ) {}
 
   async createChallenge(dto: CreateChallengeDto, file: Express.Multer.File) {
@@ -68,7 +68,7 @@ export class ChallengesService {
         challenge.requireDualConfirmation = dto.requireDualConfirmation;
       }
       if (file) {
-        const url = await this.cloudinary.uploadFile(file, {
+        const url = await this.storage.uploadFile(file, {
           folder: 'challenges/logo',
           resourceType: 'image',
         });
@@ -157,10 +157,10 @@ export class ChallengesService {
 
       if (file) {
         if (challenge.coverUrlPublicId) {
-          await this.cloudinary.deleteFile(challenge.coverUrlPublicId);
+          await this.storage.deleteFile(challenge.coverUrlPublicId);
         }
 
-        const newFile = await this.cloudinary.uploadFile(file, {
+        const newFile = await this.storage.uploadFile(file, {
           folder: 'challenges/logo',
           resourceType: 'image',
         });

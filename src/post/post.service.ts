@@ -18,7 +18,7 @@ import {
   UserEntity,
 } from 'src/database/entities/user.entity';
 import { CreatePostDto } from './dtos/create-post.dto';
-import { CloudinaryService } from 'src/infrastructure/cloudinary/cloudinary.service';
+import { StorageService } from 'src/infrastructure/storage/storage.service';
 import { PostAttachmentType } from 'src/database/entities/post-attachment.entity';
 import { UserRepository } from 'src/repository/user/user.repository';
 
@@ -29,7 +29,7 @@ export class PostService {
   constructor(
     private readonly postRepository: PostRepository,
     private readonly userRepository: UserRepository,
-    private readonly cloudinary: CloudinaryService,
+    private readonly storage: StorageService,
   ) {}
 
   // Create a post
@@ -199,7 +199,7 @@ export class PostService {
 
     return Promise.all(
       files.map(async (file) => {
-        const upload = await this.cloudinary.uploadFile(file, {
+        const upload = await this.storage.uploadFile(file, {
           folder: 'posts/attachments',
         });
 
