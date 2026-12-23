@@ -28,10 +28,10 @@ export class LessonAttachmentEntity extends CustomEntity {
   type: AttachmentType;
 
   @Column()
-  url: string; // cloudinary secure_url or external link
+  url: string;
 
   @Column({ nullable: true })
-  publicId: string | null; // for cloudinary delete/replace
+  publicId: string | null;
 
   @Column({ default: 'raw' })
   resourceType: 'image' | 'raw';

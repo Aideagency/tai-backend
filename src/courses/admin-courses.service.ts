@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CloudinaryService } from 'src/infrastructure/cloudinary/cloudinary.service';
+import { StorageService } from 'src/infrastructure/storage/storage.service';
 import {
   CourseEntity,
   PublishStatus as CoursePublishStatus,
@@ -40,7 +40,7 @@ export class AdminCoursesService {
   constructor(
     private readonly courseRepo: CourseRepository,
     private readonly lessonRepo: LessonRepository,
-    private readonly cloudinary: CloudinaryService,
+    private readonly storage: StorageService,
   ) {}
 
   // -------------------
@@ -48,7 +48,7 @@ export class AdminCoursesService {
   // -------------------
   private async uploadThumbnail(file?: Express.Multer.File) {
     if (!file) return null;
-    return this.cloudinary.uploadFile(file, {
+    return this.storage.uploadFile(file, {
       folder: 'courses/thumbnails',
       resourceType: 'image',
     });
@@ -114,7 +114,7 @@ export class AdminCoursesService {
     const thumbFile = files?.thumbnail?.[0];
     if (thumbFile) {
       if (course.thumbnailPublicId) {
-        await this.cloudinary.deleteFile(course.thumbnailPublicId, 'image');
+        await this.storage.deleteFile(course.thumbnailPublicId);
       }
       const thumb = await this.uploadThumbnail(thumbFile);
 
@@ -174,7 +174,7 @@ export class AdminCoursesService {
     if (!course) throw new NotFoundException('Course not found');
 
     if (course.thumbnailPublicId) {
-      await this.cloudinary.deleteFile(course.thumbnailPublicId, 'image');
+      await this.storage.deleteFile(course.thumbnailPublicId);
     }
 
     await this.courseRepo.softDelete(id);
@@ -329,10 +329,8 @@ export class AdminCoursesService {
   // -------------------
 
   private async uploadLessonAttachment(file: Express.Multer.File) {
-    // PDFs/docs/images can all go to Cloudinary;
-    // choose resourceType based on file mimetype if you want.
     const isImage = file.mimetype?.startsWith('image/');
-    return this.cloudinary.uploadFile(file, {
+    return this.storage.uploadFile(file, {
       folder: 'courses/lesson-attachments',
       resourceType: isImage ? 'image' : 'raw',
     });
@@ -391,10 +389,7 @@ export class AdminCoursesService {
     }
 
     if (att.publicId) {
-      await this.cloudinary.deleteFile(
-        att.publicId,
-        att.resourceType === 'image' ? 'image' : 'raw',
-      );
+      await this.storage.deleteFile(att.publicId);
     }
 
     await this.lessonRepo.deleteAttachment(attachmentId);

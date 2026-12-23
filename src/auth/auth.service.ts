@@ -24,7 +24,7 @@ import { VerifyAccountDto } from './dtos/verify-account.dto';
 import { VerifyEmailDto } from './dtos/verify-email.dto';
 import { LessonRepository } from 'src/repository/resourses/lesson.repository';
 import { CourseRepository } from 'src/repository/resourses/course.repository';
-import { CloudinaryService } from 'src/infrastructure/cloudinary/cloudinary.service';
+import { StorageService } from 'src/infrastructure/storage/storage.service';
 
 @Injectable()
 export class AuthService {
@@ -41,7 +41,7 @@ export class AuthService {
     private readonly emailService: EmailService,
     // private readonly lessonRepo: LessonRepository,
     // private readonly courseRepo: CourseRepository,
-    private readonly cloudinary: CloudinaryService,
+    private readonly storage: StorageService,
   ) {}
 
   toSubmissionResponse(user: UserEntity) {
@@ -622,17 +622,14 @@ export class AuthService {
       if (file) {
         if (user.profilePicturePublicId) {
           try {
-            await this.cloudinary.deleteFile(
-              user.profilePicturePublicId,
-              'image',
-            );
+            await this.storage.deleteFile(user.profilePicturePublicId);
           } catch (e) {
             // don't fail profile update because delete failed
             this.logger.error(e?.stack || e);
           }
         }
 
-        const uploadRes = await this.cloudinary.uploadFile(file, {
+        const uploadRes = await this.storage.uploadFile(file, {
           folder: 'users/profile-pictures',
           resourceType: 'image',
         });

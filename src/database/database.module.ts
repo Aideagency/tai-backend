@@ -4,7 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 
 require('dotenv').config();
 
-function shouldUseDatabaseSsl(url: string): boolean {
+export function shouldUseDatabaseSsl(url: string): boolean {
   const value = process.env.DATABASE_SSL?.toLowerCase();
 
   if (value === 'true') return true;

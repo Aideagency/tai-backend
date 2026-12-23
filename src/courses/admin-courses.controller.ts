@@ -104,7 +104,7 @@ export class AdminCoursesController {
   @ApiOperation({
     summary: 'Create a course',
     description:
-      'Creates a new course. Accepts multipart/form-data. Optionally uploads a thumbnail (image) to Cloudinary and stores thumbnailUrl/thumbnailPublicId on the course.',
+      'Creates a new course. Accepts multipart/form-data. Optionally uploads a thumbnail (image) to file storage and stores thumbnailUrl/thumbnailPublicId on the course.',
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: CreateCourseDto })
@@ -132,7 +132,7 @@ export class AdminCoursesController {
   @ApiOperation({
     summary: 'Update a course',
     description:
-      'Updates a course by id. Accepts multipart/form-data. Optionally replaces the thumbnail: deletes old thumbnail from Cloudinary (if present) before uploading the new one.',
+      'Updates a course by id. Accepts multipart/form-data. Optionally replaces the thumbnail: deletes old thumbnail from file storage (if present) before uploading the new one.',
   })
   @ApiParam({
     name: 'id',
@@ -190,7 +190,7 @@ export class AdminCoursesController {
   @ApiOperation({
     summary: 'Delete a course',
     description:
-      'Soft-deletes a course by id. Also deletes the thumbnail from Cloudinary if the course has a thumbnailPublicId.',
+      'Soft-deletes a course by id. Also deletes the thumbnail from file storage if the course has a thumbnailPublicId.',
   })
   @ApiParam({
     name: 'id',
@@ -365,7 +365,7 @@ export class AdminCoursesController {
   @ApiOperation({
     summary: 'Add an attachment to a lesson',
     description:
-      'Uploads an attachment file (multipart/form-data) and links it to a lesson. Stores title, optional type, and Cloudinary metadata (url/publicId/resourceType).',
+      'Uploads an attachment file (multipart/form-data) and links it to a lesson. Stores title, optional type, and storage metadata (url/publicId/resourceType).',
   })
   @ApiParam({ name: 'courseId', type: Number, example: 12 })
   @ApiParam({ name: 'lessonId', type: Number, example: 44 })
@@ -400,7 +400,7 @@ export class AdminCoursesController {
   @ApiOperation({
     summary: 'Remove a lesson attachment',
     description:
-      'Removes an attachment from a lesson. Also deletes the file from Cloudinary if the attachment has a publicId.',
+      'Removes an attachment from a lesson. Also deletes the file from file storage if the attachment has a publicId.',
   })
   @ApiParam({ name: 'courseId', type: Number, example: 12 })
   @ApiParam({ name: 'lessonId', type: Number, example: 44 })
