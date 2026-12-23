@@ -17,13 +17,13 @@ const REQUEST_TIMEOUT_MS = 120_000;
 
 export class CopyError extends Error {}
 
-interface Column {
+export interface Column {
   table: string;
   column: string;
   dataType: string;
 }
 
-interface Target {
+export interface Target {
   url: string;
   key: string;
   cloudinaryPublicId: string;
@@ -39,17 +39,18 @@ export function findCloudinaryUrls(value: string): string[] {
   return value.match(URL_PATTERN) ?? [];
 }
 
-export function toR2Key(url: string): {
-  key: string;
-  cloudinaryPublicId: string;
-} {
+export function toR2Key(
+  url: string,
+  cloudName: string,
+): { key: string; cloudinaryPublicId: string } | null {
   let segments: string[];
   try {
     segments = new URL(url).pathname.split('/').map(decodeURIComponent);
   } catch {
     throw new CopyError(`${url}: not a valid URL`);
   }
-  const [, , resourceType, delivery, ...path] = segments;
+  const [, cloud, resourceType, delivery, ...path] = segments;
+  if (cloud !== cloudName) return null;
   if (
     !['image', 'video', 'raw'].includes(resourceType) ||
     delivery !== 'upload'
@@ -66,6 +67,39 @@ export function toR2Key(url: string): {
   const cloudinaryPublicId =
     resourceType === 'raw' ? key : key.replace(/\.[^./]*$/, '');
   return { key, cloudinaryPublicId };
+}
+
+export function planTargets(
+  urlColumns: Map<string, Set<Column>>,
+  cloudName: string,
+): { targets: Target[]; skipped: string[]; failures: string[] } {
+  const targets: Target[] = [];
+  const skipped: string[] = [];
+  const failures: string[] = [];
+  const urlByKey = new Map<string, string>();
+  const withoutQuery = (url: string) => url.replace(/[?#].*$/, '');
+  for (const [url, columns] of urlColumns) {
+    try {
+      const mapped = toR2Key(url, cloudName);
+      if (!mapped) {
+        skipped.push(url);
+        continue;
+      }
+      const other = urlByKey.get(mapped.key);
+      if (other === undefined) {
+        urlByKey.set(mapped.key, url);
+      } else if (withoutQuery(other) !== withoutQuery(url)) {
+        throw new CopyError(
+          `${url}: ${other} is already copied to ${mapped.key}`,
+        );
+      }
+      targets.push({ url, ...mapped, columns });
+    } catch (error) {
+      if (!(error instanceof CopyError)) throw error;
+      failures.push(error.message);
+    }
+  }
+  return { targets, skipped, failures };
 }
 
 async function remote<T>(
@@ -138,7 +172,12 @@ function printCounts(title: string, counts: Map<Column, number>): void {
   }
 }
 
-async function run(db: DataSource, storage: StorageService, apply: boolean) {
+async function run(
+  db: DataSource,
+  storage: StorageService,
+  cloudName: string,
+  apply: boolean,
+) {
   const columns: Column[] = await db.query(
     `SELECT c.table_name AS "table", c.column_name AS "column", c.data_type AS "dataType"
        FROM information_schema.columns c
@@ -174,25 +213,7 @@ async function run(db: DataSource, storage: StorageService, apply: boolean) {
     }
   }
 
-  const failures: string[] = [];
-  const targets: Target[] = [];
-  const urlByKey = new Map<string, string>();
-  for (const [url, found] of urlColumns) {
-    try {
-      const target = { url, ...toR2Key(url), columns: found };
-      const other = urlByKey.get(target.key);
-      if (other) {
-        throw new Error(
-          `${other} and ${url} would both be copied to ${target.key}. Resolve this by hand; nothing was changed.`,
-        );
-      }
-      urlByKey.set(target.key, url);
-      targets.push(target);
-    } catch (error) {
-      if (!(error instanceof CopyError)) throw error;
-      failures.push(error.message);
-    }
-  }
+  const { targets, skipped, failures } = planTargets(urlColumns, cloudName);
 
   console.log(
     apply
@@ -200,6 +221,12 @@ async function run(db: DataSource, storage: StorageService, apply: boolean) {
       : 'Dry run: nothing is copied or changed. Pass --apply to copy.',
   );
   printCounts('Rows with Cloudinary links:', rowCounts);
+  if (skipped.length > 0) {
+    console.log(
+      `Links to other Cloudinary accounts, left unchanged (${skipped.length}):`,
+    );
+    for (const url of skipped) console.log(`  ${url}`);
+  }
   if (targets.length > 0) {
     console.log(`Example: ${targets[0].url}`);
     console.log(`     -> ${storage.urlFor(targets[0].key)}`);
@@ -281,6 +308,12 @@ async function main() {
     process.exitCode = 2;
     return;
   }
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  if (!cloudName) {
+    throw new Error(
+      'CLOUDINARY_CLOUD_NAME is missing: set it to the Cloudinary account whose files are copied.',
+    );
+  }
   const storage = new StorageService();
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is missing');
@@ -291,7 +324,7 @@ async function main() {
   });
   await db.initialize();
   try {
-    await run(db, storage, args.includes('--apply'));
+    await run(db, storage, cloudName, args.includes('--apply'));
   } finally {
     await db.destroy();
   }
