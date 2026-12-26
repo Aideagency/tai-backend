@@ -1,10 +1,12 @@
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   NotFound,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { extname } from 'path';
@@ -47,7 +49,7 @@ function readR2Env(): R2Env {
   return env;
 }
 
-// Files are served from a subdomain of the main site, where an uploaded page could run
+// Files may be served from a subdomain of the main site, where an uploaded page could run
 // with the site's cookies, so only media a browser cannot run as a page opens inline.
 const INLINE_TYPES = new Set([
   'image/jpeg',
@@ -63,6 +65,9 @@ const INLINE_TYPES = new Set([
   'audio/mp4',
   'application/pdf',
 ]);
+
+// Long enough that a video paused for hours still resumes from the same link.
+const SIGNED_URL_SECONDS = 24 * 60 * 60;
 
 function fileExtension(file: Express.Multer.File): string {
   const fromName = extname(file.originalname ?? '').toLowerCase();
@@ -151,6 +156,14 @@ export class StorageService {
       if (error instanceof NotFound) return false;
       throw error;
     }
+  }
+
+  signedUrlFor(key: string): Promise<string> {
+    return getSignedUrl(
+      this.client,
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      { expiresIn: SIGNED_URL_SECONDS },
+    );
   }
 
   urlFor(key: string): string {
