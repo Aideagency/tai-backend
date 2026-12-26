@@ -88,6 +88,23 @@ describe('StorageService', () => {
     },
   );
 
+  // Requirement: a file opens through a GET link signed for the bucket's own R2 address that
+  // stays valid for a day, so the bucket itself never has to be public.
+  it('signs a day-long GET link to the object on the R2 address', async () => {
+    const url = new URL(
+      await new StorageService().signedUrlFor('posts/a b.jpg'),
+    );
+
+    expect(url.origin).toBe(
+      'https://tai-media.account.r2.cloudflarestorage.com',
+    );
+    expect(url.pathname).toBe('/posts/a%20b.jpg');
+    expect(url.searchParams.get('X-Amz-Expires')).toBe('86400');
+    expect(url.searchParams.get('X-Amz-Credential')).toMatch(/^key-id\//);
+    expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('refuses to start when an R2 setting is missing', () => {
     delete process.env.R2_BUCKET;
     expect(() => new StorageService()).toThrow(StorageConfigError);
