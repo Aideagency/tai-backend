@@ -30,10 +30,32 @@ import { RefundRequestRepository } from 'src/repository/refund/refund-request.re
 import { RescheduleBookingDto } from './dtos/reshedule-booking.dto';
 import { StorageService } from 'src/infrastructure/storage/storage.service';
 import { BookingHistoryQueryDto } from './dtos/booking-history-query.dto';
+import { UserEntity } from 'src/database/entities/user.entity';
 // import { GetCounsellingsFilterDto } from './dtos/get-counselling-query.dto';
+
+function counsellingTeamEmail(): string {
+  const address = process.env.COUNSELLING_REQUESTS_EMAIL?.trim();
+  if (!address || !/^[^\s@]+@[^\s@]+$/.test(address)) {
+    throw new Error(
+      'Set COUNSELLING_REQUESTS_EMAIL to the address that receives counselling bookings.',
+    );
+  }
+  return address;
+}
+
+const lagosTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Lagos',
+  dateStyle: 'full',
+  timeStyle: 'short',
+});
+
+const capitalised = (value: string) =>
+  value.charAt(0) + value.slice(1).toLowerCase();
 
 @Injectable()
 export class CounsellingService {
+  private readonly teamEmail = counsellingTeamEmail();
+
   constructor(
     private readonly counsellingRepository: CounsellingRepository,
     private readonly counsellingBookingRepository: CounsellingBookingRepository,
@@ -262,6 +284,7 @@ export class CounsellingService {
           },
         })
         .catch((err) => this.logger.error(err));
+      this.emailCounsellingTeam(booking, counselling, req.user);
 
       return {
         message: 'Booking successful',
@@ -570,6 +593,46 @@ export class CounsellingService {
         },
       })
       .then((res) => this.logger.log(res))
+      .catch((err) => this.logger.error(err));
+    this.emailCounsellingTeam(booking, booking.counselling, booking.user);
+  }
+
+  /** Emails a confirmed booking to the counselling team's inbox. */
+  private emailCounsellingTeam(
+    booking: Pick<
+      CounsellingBookingEntity,
+      | 'startsAt'
+      | 'durationMinutes'
+      | 'priceAtBooking'
+      | 'reference'
+      | 'clientNotes'
+    >,
+    counselling: Pick<CounsellingEntity, 'title' | 'type' | 'mode'>,
+    client: Pick<
+      UserEntity,
+      'first_name' | 'last_name' | 'email_address' | 'phone_no'
+    >,
+  ) {
+    const price = Number(booking.priceAtBooking);
+    this.emailService
+      .sendMail({
+        to: this.teamEmail,
+        subject: `Counselling booking: ${counselling.title}`,
+        template: 'counselling-request',
+        data: {
+          client_name: `${client.first_name} ${client.last_name}`.trim(),
+          client_email: client.email_address,
+          client_phone: client.phone_no,
+          counselling_title: counselling.title,
+          counselling_type: capitalised(counselling.type),
+          counselling_mode: capitalised(counselling.mode),
+          starts_at: `${lagosTime.format(new Date(booking.startsAt))} WAT`,
+          duration_minutes: booking.durationMinutes,
+          price: price > 0 ? `₦${price.toLocaleString('en-NG')} paid` : 'Free',
+          reference: booking.reference,
+          client_notes: booking.clientNotes,
+        },
+      })
       .catch((err) => this.logger.error(err));
   }
 
