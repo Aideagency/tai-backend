@@ -17,7 +17,7 @@ export class UpsertOnboardingDto {
     type: 'object',
     additionalProperties: true,
     description: 'Shape depends on lifeStage; validated by the service.',
-    example: { age: 24, stage: 'Final year at university' },
+    example: { age: 24 },
   })
   @IsObject()
   answers: Record<string, unknown>;

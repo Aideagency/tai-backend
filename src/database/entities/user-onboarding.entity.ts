@@ -22,7 +22,7 @@ export enum GrowthGoal {
   REPAIR = 'REPAIR',
 }
 
-export type YoungAdultAnswers = { age: number; stage: string };
+export type YoungAdultAnswers = { age: number; stage?: string };
 export type RelationshipAnswers = {
   relationshipStage: RelationshipStage;
   relationshipGoals: string;
@@ -32,12 +32,12 @@ export type RelationshipAnswers = {
 export type MarriedAnswers = {
   yearsMarried: number;
   childrenCount: number;
-  stage: string;
+  stage?: string;
   goal: GrowthGoal;
 };
 export type SingleParentAnswers = {
   childrenCount: number;
-  stage: string;
+  stage?: string;
   goal: GrowthGoal;
 };
 export type OnboardingAnswers =

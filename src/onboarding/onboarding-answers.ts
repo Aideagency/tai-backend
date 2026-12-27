@@ -7,7 +7,7 @@ import {
 
 type FieldRule =
   | { kind: 'int'; min: number; max: number }
-  | { kind: 'text'; max: number }
+  | { kind: 'text'; max: number; optional?: true }
   | { kind: 'enum'; values: readonly string[] };
 
 const relationshipText = {
@@ -15,6 +15,9 @@ const relationshipText = {
   values: { kind: 'text', max: 1000 },
   expectations: { kind: 'text', max: 1000 },
 } as const;
+
+// The app stopped asking for it; older app versions still send it.
+const stage: FieldRule = { kind: 'text', max: 200, optional: true };
 
 const growthGoal: FieldRule = {
   kind: 'enum',
@@ -24,7 +27,7 @@ const growthGoal: FieldRule = {
 const ANSWER_RULES: Record<LifeStage, Record<string, FieldRule>> = {
   [LifeStage.YOUNG_ADULT]: {
     age: { kind: 'int', min: 18, max: 120 },
-    stage: { kind: 'text', max: 200 },
+    stage,
   },
   [LifeStage.SINGLE_OR_DATING]: {
     relationshipStage: {
@@ -40,12 +43,12 @@ const ANSWER_RULES: Record<LifeStage, Record<string, FieldRule>> = {
   [LifeStage.MARRIED]: {
     yearsMarried: { kind: 'int', min: 0, max: 80 },
     childrenCount: { kind: 'int', min: 0, max: 30 },
-    stage: { kind: 'text', max: 200 },
+    stage,
     goal: growthGoal,
   },
   [LifeStage.SINGLE_PARENT]: {
     childrenCount: { kind: 'int', min: 1, max: 30 },
-    stage: { kind: 'text', max: 200 },
+    stage,
     goal: growthGoal,
   },
 };
@@ -62,6 +65,7 @@ export function validateOnboardingAnswers(
 
   for (const [key, rule] of Object.entries(rules)) {
     const value = answers[key];
+    if (value === undefined && rule.kind === 'text' && rule.optional) continue;
 
     if (rule.kind === 'int') {
       if (

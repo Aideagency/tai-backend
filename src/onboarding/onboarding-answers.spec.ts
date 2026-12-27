@@ -33,6 +33,27 @@ describe('validateOnboardingAnswers', () => {
     ]);
   });
 
+  // Requirement: the app no longer asks "What stage are you at?", so stage may be left out,
+  // while app versions that still send it keep working and a given stage is still checked.
+  it.each([
+    [LifeStage.YOUNG_ADULT, { age: 24 }],
+    [LifeStage.MARRIED, { yearsMarried: 4, childrenCount: 2, goal: 'GROW' }],
+    [LifeStage.SINGLE_PARENT, { childrenCount: 1, goal: 'REPAIR' }],
+  ])('accepts %s answers without a stage', (lifeStage, answers) => {
+    const result = validateOnboardingAnswers(lifeStage, answers);
+    expect(result.errors).toEqual([]);
+    expect('answers' in result && result.answers).toEqual(answers);
+  });
+
+  it('still requires the other answers when stage is left out', () => {
+    expect(
+      validateOnboardingAnswers(LifeStage.MARRIED, { yearsMarried: 4 }).errors,
+    ).toEqual([
+      'answers.childrenCount must be a whole number from 0 to 30',
+      'answers.goal must be one of: GROW, RECONNECT, REPAIR',
+    ]);
+  });
+
   it('only allows ENGAGED as the relationship stage for engaged users', () => {
     const answers = {
       relationshipStage: 'DATING',
